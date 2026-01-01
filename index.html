@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - Winner Poster Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+body { font-family: Arial, sans-serif; background:#f2f2f2; text-align:center; padding:20px; }
+table { width:90%; margin:20px auto; border-collapse: collapse; background:white; }
+th,td { border:1px solid #ccc; padding:8px; }
+th { background:#1a2a6c; color:white; }
+input { padding:6px; margin:0 5px; width:120px; }
+button { padding:12px 22px; font-size:16px; margin:10px; cursor:pointer; }
+#poster { display:none; width:1080px; height:1350px; margin:20px auto; padding:80px 40px; border-radius:30px; background:linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d); color:white; text-align:center; }
+.box { background:rgba(255,255,255,.18); padding:35px; margin:35px; border-radius:25px; }
+</style>
+</head>
+<body>
+
+<h2>🎯 Admin Panel - Leaderboard</h2>
+
+<div>
+<input type="text" id="studentName" placeholder="Student Name">
+<input type="text" id="studentClass" placeholder="Class">
+<input type="number" id="studentScore" placeholder="Score">
+<button onclick="addStudent()">➕ Add Student</button>
+</div>
+
+<table>
+<thead>
+<tr><th>Rank</th><th>Name</th><th>Class</th><th>Score</th><th>Actions</th></tr>
+</thead>
+<tbody id="leaderboardBody">
+<tr><td>1</td><td>ಯುವರಾಜ್</td><td>7ನೇ ತರಗತಿ</td><td>48</td><td></td></tr>
+<tr><td>2</td><td>ಪ್ರದೀಪ್</td><td>7ನೇ ತರಗತಿ</td><td>46</td><td></td></tr>
+<tr><td>3</td><td>ಸುಧಾಕರ್</td><td>8ನೇ ತರಗತಿ</td><td>45</td><td></td></tr>
+</tbody>
+</table>
+
+<button onclick="generatePoster()">📱 Generate Winner Poster</button>
+<button onclick="downloadPoster()">⬇️ Download Poster</button>
+
+<!-- Poster -->
+<div id="poster">
+<h1 style="font-size:60px;">🏆 WINNERS 🏆</h1>
+<h2 style="font-size:36px;margin-bottom:40px;">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ದಾಸರವಾಡಿ</h2>
+<h3>ಸಾಮಾನ್ಯ ಜ್ಞಾನ ರಸಪ್ರಶ್ನೆ</h3>
+
+<div class="box" style="font-size:42px;">🥇 <b>1st Prize</b><br><span id="w1"></span></div>
+<div class="box" style="font-size:40px;">🥈 <b>2nd Prize</b><br><span id="w2"></span></div>
+<div class="box" style="font-size:38px;">🥉 <b>3rd Prize</b><br><span id="w3"></span></div>
+
+<p style="font-size:30px;margin-top:50px;">ಅಭಿನಂದನೆಗಳು</p>
+</div>
+
+<script>
+let leaderboard = [
+  {name:"ಯುವರಾಜ್", cls:"7ನೇ ತರಗತಿ", score:48},
+  {name:"ಪ್ರದೀಪ್", cls:"7ನೇ ತರಗತಿ", score:46},
+  {name:"ಸುಧಾಕರ್", cls:"8ನೇ ತರಗತಿ", score:45}
+];
+
+// Add student
+function addStudent(){
+  const name = document.getElementById("studentName").value.trim();
+  const cls = document.getElementById("studentClass").value.trim();
+  const score = parseInt(document.getElementById("studentScore").value);
+  if(!name || !cls || isNaN(score)){ alert("Enter valid details"); return; }
+  leaderboard.push({name, cls, score});
+  document.getElementById("studentName").value="";
+  document.getElementById("studentClass").value="";
+  document.getElementById("studentScore").value="";
+  updateLeaderboard();
+}
+
+// Update leaderboard table
+function updateLeaderboard(){
+  const tbody = document.getElementById("leaderboardBody");
+  tbody.innerHTML = "";
+  leaderboard.sort((a,b)=>b.score-a.score);
+  leaderboard.forEach((s,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.score}</td>
+    <td>
+      <button onclick="editStudent(${i})">✏️</button>
+      <button onclick="deleteStudent(${i})">🗑️</button>
+    </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Edit student
+function editStudent(index){
+  const s = leaderboard[index];
+  const newName = prompt("Student Name:", s.name); if(!newName) return;
+  const newCls = prompt("Class:", s.cls); if(!newCls) return;
+  const newScore = prompt("Score:", s.score); if(newScore===null||isNaN(parseInt(newScore))) return;
+  leaderboard[index] = {name:newName, cls:newCls, score:parseInt(newScore)};
+  updateLeaderboard();
+}
+
+// Delete student
+function deleteStudent(index){
+  if(confirm("Are you sure?")){ leaderboard.splice(index,1); updateLeaderboard(); }
+}
+
+// Generate Poster
+function generatePoster(){
+  if(leaderboard.length<3){ alert("At least 3 students required"); return; }
+  leaderboard.sort((a,b)=>b.score-a.score);
+  document.getElementById("w1").innerText = leaderboard[0].name + " – " + leaderboard[0].cls;
+  document.getElementById("w2").innerText = leaderboard[1].name + " – " + leaderboard[1].cls;
+  document.getElementById("w3").innerText = leaderboard[2].name + " – " + leaderboard[2].cls;
+  document.getElementById("poster").style.display = "block";
+}
+
+// Download Poster
+function downloadPoster(){
+  const poster = document.getElementById("poster");
+  if(poster.style.display==="none"){ alert("Generate poster first"); return; }
+  html2canvas(poster,{scale:2}).then(canvas=>{
+    const link=document.createElement("a");
+    link.download="Winner_Poster.png";
+    link.href=canvas.toDataURL("image/png");
+    link.click();
+  });
+}
+
+// Initialize leaderboard on load
+updateLeaderboard();
+</script>
+
+</body>
+</html>
