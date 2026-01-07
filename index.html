@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="kn">
 <head>
@@ -128,8 +129,12 @@ function downloadPoster(){
 }
 
 // Initialize leaderboard on load
-updateLeaderboard();
-</script>
+updateLeaderboard();document.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
 
+    alert("⚠️ Right-click is disabled🙏");
+  });
+window.onload = loadQuestion;
+</script>
 </body>
 </html>
